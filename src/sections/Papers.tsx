@@ -31,6 +31,7 @@ const papers: Paper[] = [
     year: '2026',
     projectId: 2,
     links: [
+      { label: 'Paper', href: 'https://ieeexplore.ieee.org/document/11661577', icon: 'paper' },
       { label: 'Project', href: 'https://github.com/cmyhj/ClimBot', icon: 'project' },
     ],
   },
