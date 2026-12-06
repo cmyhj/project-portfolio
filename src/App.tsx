@@ -1,7 +1,5 @@
 import { useEffect } from 'react';
 import { Toaster } from '@/components/ui/sonner';
-import InteractiveBackground from '@/components/effects/InteractiveBackground';
-import ScrollProgress from '@/components/effects/ScrollProgress';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { useLanguage } from '@/context/language';
@@ -34,7 +32,7 @@ function App() {
   useEffect(() => {
     // Smooth scroll polyfill for Safari
     document.documentElement.style.scrollBehavior = 'smooth';
-    
+
     return () => {
       document.documentElement.style.scrollBehavior = '';
     };
@@ -43,9 +41,25 @@ function App() {
   return (
     <LanguageProvider>
       <ScrollTriggerRefresher />
-      <InteractiveBackground />
-      <ScrollProgress />
-      <div className="relative min-h-screen bg-[#080d0b]/60 text-white overflow-x-hidden">
+      <div className="relative min-h-screen bg-[#181818] text-white overflow-x-hidden">
+        {/* Background effects */}
+        <div className="fixed inset-0 pointer-events-none">
+          {/* Gradient orbs */}
+          <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-[#00a67d]/5 rounded-full blur-[120px] animate-pulse" />
+          <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-[#00a67d]/3 rounded-full blur-[100px] animate-pulse" style={{ animationDelay: '2s' }} />
+
+          {/* Grid pattern */}
+          <div
+            className="absolute inset-0 opacity-[0.02]"
+            style={{
+              backgroundImage: `linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px),
+                                linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)`,
+              backgroundSize: '60px 60px',
+            }}
+          />
+        </div>
+
+        {/* Navigation */}
         <Navigation />
 
         {/* Main content */}
@@ -53,11 +67,11 @@ function App() {
           <Hero />
           <About />
           <Projects />
+          <Blog />
+          <Papers />
           <Skills />
           <Services />
           <Experience />
-          <Blog />
-          <Papers />
           <Contact />
         </main>
 
@@ -65,11 +79,11 @@ function App() {
         <Footer />
 
         {/* Toast notifications */}
-        <Toaster 
+        <Toaster
           position="top-center"
           toastOptions={{
             style: {
-              background: '#0b1410',
+              background: '#1f1f1f',
               border: '1px solid rgba(255,255,255,0.1)',
               color: '#fff',
             },

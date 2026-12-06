@@ -1,8 +1,16 @@
-import { useState } from 'react';
-import { ArrowUpRight, Bot, Check, Cog, Code, Monitor } from 'lucide-react';
-import Reveal from '@/components/effects/Reveal';
-import SectionHeading from '@/components/SectionHeading';
+import { useEffect, useRef } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import {
+  Bot,
+  Cog,
+  Monitor,
+  Code,
+  ArrowUpRight,
+} from 'lucide-react';
 import { useLanguage } from '@/context/language';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface Service {
   icon: React.ElementType;
@@ -17,148 +25,167 @@ interface Service {
 const services: Service[] = [
   {
     icon: Bot,
-    title: '机器人系统设计',
-    titleEn: 'Robot System Design',
-    description: '从概念到原型，构建完整的机器人系统。',
-    descriptionEn: 'From concept to prototype, building complete robot systems.',
-    features: ['整机方案设计', '机械结构设计', '控制系统集成', '原型制造与验证'],
-    featuresEn: ['Overall solution design', 'Mechanical architecture', 'Control system integration', 'Prototype validation'],
+    title: '机器人设计',
+    titleEn: 'Robot Design',
+    description: '从概念到原型，提供完整的机器人系统设计服务。',
+    descriptionEn: 'From concept to prototype, providing complete robot system design services.',
+    features: ['整机方案设计', '机械结构设计','控制系统集成', '原型制造'],
+    featuresEn: ['Overall solution design', 'Mechanical structure design', 'Control system integration', 'Prototype manufacturing'],
   },
   {
     icon: Cog,
     title: '机械设计',
     titleEn: 'Mechanical Design',
     description: '精密机械零部件设计与仿真分析。',
-    descriptionEn: 'Precision component design and simulation analysis.',
-    features: ['CAD 建模', '运动学分析', '强度校核', '制作装配'],
-    featuresEn: ['CAD modeling', 'Kinematics analysis', 'Strength verification', 'Manufacturing & assembly'],
+    descriptionEn: 'Precision mechanical component design and simulation analysis.',
+    features: ['CAD建模', '运动学分析', '强度校核', '制作装配'],
+    featuresEn: ['CAD modeling', 'Kinematics analysis', 'Strength verification', 'Manufacturing and assembly'],
   },
   {
     icon: Monitor,
     title: '嵌入式系统设计',
     titleEn: 'Embedded System Design',
-    description: '基于 STM32 等平台的实时控制系统。',
-    descriptionEn: 'Real-time control systems based on STM32 and other platforms.',
-    features: ['PCB 设计与制作', '实时操作系统集成', '传感器集成', '调试测试'],
-    featuresEn: ['PCB design & manufacturing', 'RTOS integration', 'Sensor integration', 'Debugging & testing'],
+    description: '基于STM32等平台的嵌入式系统设计与开发。',
+    descriptionEn: 'Embedded system design and development based on STM32 and other platforms.',
+    features: ['PCB设计与制作', '实时操作系统集成', '传感器集成','调试测试'],
+    featuresEn: ['PCB design and manufacturing', 'Real-time OS integration', 'Sensor integration', 'Debugging and testing'],
   },
   {
     icon: Code,
     title: '软件开发',
     titleEn: 'Software Development',
-    description: 'ROS2 驱动、算法与机器人应用程序。',
-    descriptionEn: 'ROS2 drivers, algorithms, and robot applications.',
+    description: 'ROS2驱动开发与机器人应用程序。',
+    descriptionEn: 'ROS2 driver development and robot applications.',
     features: ['模块整合', '算法实现', '通信接口设计', '功能集成'],
-    featuresEn: ['Module integration', 'Algorithm implementation', 'Communication interfaces', 'Feature integration'],
+    featuresEn: ['Module integration', 'Algorithm implementation', 'Communication interface design', 'Function integration'],
   },
 ];
 
 const Services = () => {
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const cardsRef = useRef<HTMLDivElement>(null);
   const { language } = useLanguage();
-  const [activeService, setActiveService] = useState(0);
-  const active = services[activeService];
-  const ActiveIcon = active.icon;
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      const cards = cardsRef.current?.querySelectorAll('.service-card');
+
+      cards?.forEach((card, index) => {
+        gsap.fromTo(
+          card,
+          { opacity: 0, y: 60, rotateX: 15 },
+          {
+            opacity: 1,
+            y: 0,
+            rotateX: 0,
+            duration: 0.8,
+            ease: 'expo.out',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 85%',
+              toggleActions: 'play none none reverse',
+            },
+            delay: index * 0.15,
+          }
+        );
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <section id="services" className="section-space overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(94,234,212,0.06),transparent_38%)]" />
-      <div className="section-shell relative">
-        <SectionHeading
-          align="center"
-          eyebrow={language === 'zh' ? 'Capabilities / 能力范围' : 'Capabilities / Services'}
-          title={<>{language === 'zh' ? '从一个想法，到一台' : 'From an idea to a'}<br /><span className="text-gradient">{language === 'zh' ? '真正工作的机器' : 'machine that works'}</span></>}
-          description={
-            language === 'zh'
-              ? '我可以独立完成关键模块，也能融入团队协作。选择下方能力，查看具体交付内容。'
-              : 'I can own critical modules independently or plug into a team. Select a capability to explore the deliverables.'
-          }
+    <section
+      ref={sectionRef}
+      className="relative w-full py-24 lg:py-32 overflow-hidden"
+      id="services"
+    >
+      {/* Background image with dark gradient overlay */}
+      <div className="absolute inset-0 z-0">
+        <div
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          style={{ backgroundImage: 'url(/project-portfolio/bgImages_service.jpg)' }}
         />
+        <div className="absolute inset-0 bg-gradient-to-br from-black/80 via-black/65 to-black/80" />
+      </div>
+      <div className="max-w-7xl mx-auto px-6 lg:px-12 relative z-10">
+        {/* Section header */}
+        <div className="text-center mb-16">
+          <div className="flex items-center justify-center gap-4 mb-6">
+              <div className="w-12 h-0.5 bg-[#00a67d]" />
+              <span className="text-[#00a67d] text-sm uppercase tracking-widest font-medium">
+                {language === 'zh' ? '能力范围' : 'Capabilities'}
+              </span>
+              <div className="w-12 h-0.5 bg-[#00a67d]" />
+            </div>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-6">
+              {language === 'zh' ? '我能' : 'What I Can'}<span className="text-gradient">{language === 'zh' ? '做什么' : ' Do'}</span>
+            </h2>
+            <p className="text-white/60 max-w-2xl mx-auto">
+              {language === 'zh' ? '从设计到实现的全方位机器人技术，助力创新项目落地。' : 'Comprehensive robotics technology from design to implementation, helping innovative projects come to life.'}
+            </p>
+        </div>
 
-        <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
-          <div className="grid gap-3 sm:grid-cols-2">
-            {services.map((service, index) => {
-              const Icon = service.icon;
-              const selected = activeService === index;
-              return (
-                <button
-                  key={service.titleEn}
-                  type="button"
-                  onClick={() => setActiveService(index)}
-                  onMouseEnter={() => setActiveService(index)}
-                  onFocus={() => setActiveService(index)}
-                  aria-pressed={selected}
-                  className={`group relative overflow-hidden rounded-2xl border p-5 text-left transition-all duration-500 sm:p-6 ${
-                    selected
-                      ? 'border-emerald-300/30 bg-emerald-300/[0.075] shadow-[0_18px_60px_rgba(0,0,0,0.2)]'
-                      : 'border-white/[0.08] bg-white/[0.022] hover:border-white/15 hover:bg-white/[0.04]'
-                  }`}
-                >
-                  <div className="mb-8 flex items-start justify-between">
-                    <span className={`flex h-12 w-12 items-center justify-center rounded-xl transition duration-500 ${selected ? 'bg-emerald-300 text-[#07110d]' : 'bg-white/[0.05] text-white/45 group-hover:text-emerald-200'}`}>
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <span className={`font-mono text-[10px] ${selected ? 'text-emerald-300' : 'text-white/20'}`}>0{index + 1}</span>
-                  </div>
-                  <h3 className={`text-base font-semibold transition ${selected ? 'text-white' : 'text-white/70'}`}>
-                    {language === 'zh' ? service.title : service.titleEn}
-                  </h3>
-                  <p className="mt-2 text-xs leading-6 text-white/40">{language === 'zh' ? service.description : service.descriptionEn}</p>
-                  <div className={`mt-5 h-px origin-left bg-emerald-300 transition-transform duration-500 ${selected ? 'scale-x-100' : 'scale-x-0'}`} />
-                </button>
-              );
-            })}
-          </div>
+        {/* Services grid */}
+        <div ref={cardsRef} className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {services.map((service, index) => (
+            <div
+              key={index}
+              className="service-card group relative p-8 glass-card rounded-2xl
+                         hover:bg-[#00a67d]/5 transition-all duration-500 cursor-pointer"
+            >
+              {/* Glow effect on hover */}
+              <div className="absolute inset-0 rounded-2xl bg-[#00a67d]/0 group-hover:bg-[#00a67d]/5 transition-colors duration-500" />
 
-          <div className="relative min-h-[360px] overflow-hidden rounded-3xl border border-emerald-300/15 bg-[#0b1511]/85 p-6 backdrop-blur-xl sm:p-8">
-            <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-emerald-300/[0.08] blur-3xl" />
-            <div key={`${language}-${activeService}`} className="animate-card-in relative flex h-full flex-col">
-              <div className="flex items-center justify-between">
-                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-300/10 text-emerald-200">
-                  <ActiveIcon className="h-6 w-6" />
-                </span>
-                <span className="font-mono text-[10px] tracking-[0.2em] text-white/25">CAPABILITY_0{activeService + 1}</span>
+              {/* Icon */}
+              <div className="relative w-16 h-16 rounded-xl bg-[#00a67d]/10 flex items-center justify-center mb-6
+                              group-hover:bg-[#00a67d]/20 group-hover:scale-110 transition-all duration-500">
+                <service.icon className="w-8 h-8 text-[#00a67d]" />
               </div>
 
-              <h3 className="mt-8 text-2xl font-semibold text-white">{language === 'zh' ? active.title : active.titleEn}</h3>
-              <p className="mt-3 text-sm leading-7 text-white/50">{language === 'zh' ? active.description : active.descriptionEn}</p>
+              {/* Content */}
+              <h3 className="relative text-xl font-bold text-white mb-3 group-hover:text-[#00a67d] transition-colors">
+                {language === 'zh' ? service.title : service.titleEn}
+              </h3>
+              <p className="relative text-white/60 text-sm mb-6">
+                {language === 'zh' ? service.description : service.descriptionEn}
+              </p>
 
-              <div className="my-7 h-px bg-white/[0.08]" />
-              <div className="mb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-300/70">Deliverables</div>
-              <ul className="space-y-3">
-                {(language === 'zh' ? active.features : active.featuresEn).map((feature) => (
-                  <li key={feature} className="flex items-center gap-3 text-sm text-white/65">
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-300/10 text-emerald-300">
-                      <Check className="h-3 w-3" />
-                    </span>
+              {/* Features */}
+              <ul className="relative space-y-2 mb-6">
+                {(language === 'zh' ? service.features : service.featuresEn).map((feature, i) => (
+                  <li key={i} className="flex items-center gap-2 text-sm text-white/50">
+                    <div className="w-1 h-1 bg-[#00a67d] rounded-full" />
                     {feature}
                   </li>
                 ))}
               </ul>
 
-              <div className="mt-auto pt-8">
-                <a href="#contact" className="primary-button group self-start">
-                  {language === 'zh' ? '讨论这个方向' : 'Discuss this capability'}
-                  <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </a>
+              {/* Arrow */}
+              <div className="relative flex items-center gap-2 text-[#00a67d] text-sm font-medium
+                              opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+                <span>{language === 'zh' ? '了解更多' : 'Learn more'}</span>
+                <ArrowUpRight className="w-4 h-4" />
               </div>
-            </div>
-          </div>
-        </div>
 
-        <Reveal className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.08] md:grid-cols-4">
-          {[
-            ['01', language === 'zh' ? '定义问题' : 'Define', 'Requirements & architecture'],
-            ['02', language === 'zh' ? '快速原型' : 'Build', 'Mechanical + electrical + code'],
-            ['03', language === 'zh' ? '系统联调' : 'Validate', 'Simulation + real-world tests'],
-            ['04', language === 'zh' ? '持续迭代' : 'Iterate', 'Measure, debug, improve'],
-          ].map(([index, title, subtitle]) => (
-            <div key={index} className="group bg-[#0a110e] p-4 transition hover:bg-emerald-300/[0.045] sm:p-5">
-              <div className="font-mono text-[9px] text-emerald-300/45">{index}</div>
-              <div className="mt-3 text-sm font-medium text-white/70 transition group-hover:text-emerald-200">{title}</div>
-              <div className="mt-1 font-mono text-[8px] leading-4 text-white/25">{subtitle}</div>
+              {/* Border glow */}
+              <div className="absolute inset-0 rounded-2xl border border-white/10 group-hover:border-[#00a67d]/30 transition-colors" />
             </div>
           ))}
-        </Reveal>
+        </div>
+
+        {/* CTA */}
+        <div className="mt-16 text-center">
+          <p className="text-white/60 mb-6">{language === 'zh' ? '有项目想法？让我们一起实现它。' : 'Have a project idea? Let\'s make it happen together.'}</p>
+          <a
+            href="#contact"
+            className="inline-flex items-center gap-2 px-8 py-3 bg-[#00a67d] hover:bg-[#00d4aa] text-white font-medium rounded-full
+                       transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(0,166,125,0.3)]"
+          >
+            <span>{language === 'zh' ? '开始合作' : 'Start cooperation'}</span>
+            <ArrowUpRight className="w-5 h-5" />
+          </a>
+        </div>
       </div>
     </section>
   );

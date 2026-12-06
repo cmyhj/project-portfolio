@@ -1,4 +1,4 @@
-import { ArrowUp, Github, Mail } from 'lucide-react';
+import { Github, Mail, Heart } from 'lucide-react';
 import { useLanguage } from '@/context/language';
 
 const Footer = () => {
@@ -13,7 +13,6 @@ const Footer = () => {
     { label: '能力', href: '#services' },
     { label: '经历', href: '#experience' },
     { label: '博客', href: '#blog' },
-    { label: '论文', href: '#papers' },
     { label: '联系', href: '#contact' },
   ] : [
     { label: 'Home', href: '#hero' },
@@ -23,78 +22,93 @@ const Footer = () => {
     { label: 'Services', href: '#services' },
     { label: 'Experience', href: '#experience' },
     { label: 'Blog', href: '#blog' },
-    { label: 'Publications', href: '#papers' },
     { label: 'Contact', href: '#contact' },
   ];
 
+  const socialLinks = [
+    { icon: Github, href: 'https://github.com/yourusername', label: 'GitHub' },
+    { icon: Mail, href: 'mailto:hello@robotics.dev', label: 'Email' },
+  ];
+
   return (
-    <footer className="relative overflow-hidden border-t border-white/[0.08] pt-16">
-      <div className="pointer-events-none absolute -bottom-32 left-1/2 h-64 w-[42rem] -translate-x-1/2 rounded-full bg-emerald-300/[0.055] blur-[100px]" />
-      <div className="section-shell relative">
-        <div className="grid gap-10 pb-12 md:grid-cols-[1.2fr_0.8fr_1fr]">
+    <footer className="relative w-full py-16 border-t border-white/10">
+      <div className="max-w-7xl mx-auto px-6 lg:px-12">
+        <div className="grid md:grid-cols-3 gap-12 mb-12">
+          {/* Brand */}
           <div>
-            <a href="#hero" className="inline-flex items-center gap-2.5">
-              <span className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-300/25 bg-emerald-300/[0.07] font-mono text-[11px] font-bold text-emerald-200">
-                ML
-                <span className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-emerald-300" />
-              </span>
-              <span className="font-display text-lg font-semibold text-white">{language === 'zh' ? '李沐远' : 'Muyuan Li'}</span>
-            </a>
-            <p className="mt-5 max-w-sm text-sm leading-7 text-white/40">
-              {language === 'zh'
-                ? '机器人工程学习者与实践者。喜欢把机械、电控和算法连接起来，让想法在现实世界中稳定运行。'
-                : 'Robotics engineering student and practitioner. I enjoy connecting mechanics, electronics, and algorithms so ideas run reliably in the real world.'}
+            <h3 className="text-2xl font-bold text-white mb-4">
+              {language === 'zh' ? '李沐' : 'Muyuan '}<span className="text-gradient">{language === 'zh' ? '远' : 'Li'}</span>
+            </h3>
+            <p className="text-white/60 text-sm leading-relaxed mb-6">
+              {language === 'zh' ? '一名机器人实践者，兼具机械、电控与算法基础，并正拓展深度学习、3D重建等前沿领域。将创意转化为现实，用代码赋予机器生命。' :
+              'A robotics practitioner with a foundation in mechanics, electronics, and algorithms, now expanding into deep learning, 3D reconstruction, and AIGC. Transforming ideas into reality, breathing life into machines with code.'}
             </p>
-            <div className="mt-5 flex gap-2">
-              <a href="https://github.com/cmyhj" target="_blank" rel="noopener noreferrer" className="icon-button" aria-label="GitHub">
-                <Github className="h-4 w-4" />
-              </a>
-              <a href="mailto:autism2484684043@163.com" className="icon-button" aria-label="Email">
-                <Mail className="h-4 w-4" />
-              </a>
+            <div className="flex gap-4">
+              {socialLinks.map((social, index) => (
+                <a
+                  key={index}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center
+                           hover:bg-[#00a67d]/20 hover:scale-110 transition-all duration-300"
+                  aria-label={social.label}
+                >
+                  <social.icon className="w-4 h-4 text-[#00a67d]" />
+                </a>
+              ))}
             </div>
           </div>
 
+          {/* Quick links */}
           <div>
-            <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-300/60">{language === 'zh' ? '快速导航' : 'Navigate'}</h3>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
-              {footerLinks.map((link) => (
-                <a key={link.href} href={link.href} className="w-fit text-sm text-white/40 transition hover:translate-x-0.5 hover:text-emerald-200">
+            <h4 className="text-white font-semibold mb-4">{language === 'zh' ? '快速链接' : 'Quick Links'}</h4>
+            <div className="grid grid-cols-2 gap-3">
+              {footerLinks.map((link, index) => (
+                <a
+                  key={index}
+                  href={link.href}
+                  className="text-white/60 text-sm hover:text-[#00a67d] transition-colors"
+                >
                   {link.label}
                 </a>
               ))}
             </div>
           </div>
 
+          {/* Contact */}
           <div>
-            <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-300/60">{language === 'zh' ? '联系方式' : 'Contact'}</h3>
+            <h4 className="text-white font-semibold mb-4">{language === 'zh' ? '联系方式' : 'Contact'}</h4>
             <div className="space-y-3 text-sm">
-              <a href="mailto:autism2484684043@163.com" className="block w-fit text-white/45 transition hover:text-emerald-200">autism2484684043@163.com</a>
-              <a href="tel:+8618965013309" className="block w-fit text-white/45 transition hover:text-emerald-200">+86 189 6501 3309</a>
-              <p className="leading-6 text-white/35">{language === 'zh' ? '南京航空航天大学 将军路校区' : 'NUAA, Jiangjun Road Campus, Nanjing'}</p>
-            </div>
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-emerald-300/15 bg-emerald-300/[0.05] px-3 py-1.5 font-mono text-[9px] uppercase tracking-wider text-emerald-200/70">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
-              Open to opportunities
+              <p className="text-white/60">
+                <span className="text-white/80">{language === 'zh' ? '邮箱：' : 'Email: '}</span>
+                autism2484684043@163.com
+              </p>
+              <p className="text-white/60">
+                <span className="text-white/80">{language === 'zh' ? '电话：' : 'Phone: '}</span>
+                +86 189 6501 3309
+              </p>
+              <p className="text-white/60">
+                <span className="text-white/80">{language === 'zh' ? '地址：' : 'Address: '}</span>
+                {language === 'zh' ? '南京航空航天大学 将军路校区' : 'Nanjing University of Aeronautics and Astronautics, Jiangjun Road Campus'}
+              </p>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-col gap-4 border-t border-white/[0.08] py-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-mono text-[10px] text-white/25">
-            © {currentYear} MUYUAN LI <span className="mx-2 text-white/10">/</span> {language === 'zh' ? '保留所有权利' : 'ALL RIGHTS RESERVED'}
+        {/* Bottom */}
+        <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-white/40 text-sm">
+            © {currentYear} {language === 'zh' ? '李沐远' : 'Muyuan Li'}. {language === 'zh' ? '保留所有权利.' : 'All rights reserved.'}
           </p>
-          <div className="flex items-center gap-5">
-            <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/20">Designed & built with code</span>
-            <a href="#hero" className="group flex items-center gap-2 text-xs text-white/40 transition hover:text-emerald-200">
-              {language === 'zh' ? '回到顶部' : 'Back to top'}
-              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 transition group-hover:border-emerald-300/30 group-hover:bg-emerald-300/10">
-                <ArrowUp className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5" />
-              </span>
-            </a>
-          </div>
+          <p className="text-white/40 text-sm flex items-center gap-1">
+            {language === 'zh' ? '用' : 'Built with'} <Heart className="w-4 h-4 text-[#00a67d]" /> {language === 'zh' ? '和代码构建' : 'and code'}
+          </p>
         </div>
       </div>
+
+      {/* Background gradient */}
+      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#00a67d]/30 to-transparent" />
     </footer>
   );
 };
