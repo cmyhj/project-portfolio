@@ -1,184 +1,219 @@
-import { useState, useEffect } from 'react';
-import { Menu, X, Globe } from 'lucide-react';
-import { useLanguage } from '@/context/LanguageContext';
+import { useEffect, useState } from 'react';
+import { ArrowUpRight, Globe, Menu, X } from 'lucide-react';
+import { useLanguage } from '@/context/language';
+import useActiveSection from '@/hooks/use-active-section';
+
+const sectionIds = ['hero', 'about', 'projects', 'skills', 'services', 'experience', 'blog', 'papers', 'contact'];
 
 const Navigation = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { language, setLanguage, t } = useLanguage();
+  const activeSection = useActiveSection(sectionIds);
+
+  const navLinks = [
+    { label: t('about'), href: '#about', id: 'about' },
+    { label: t('projects'), href: '#projects', id: 'projects' },
+    { label: t('skills'), href: '#skills', id: 'skills' },
+    { label: t('services'), href: '#services', id: 'services' },
+    { label: t('experience'), href: '#experience', id: 'experience' },
+    { label: t('blog'), href: '#blog', id: 'blog' },
+    { label: t('papers'), href: '#papers', id: 'papers' },
+    { label: t('contact'), href: '#contact', id: 'contact' },
+  ];
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 100);
-    };
-
+    const handleScroll = () => setIsScrolled(window.scrollY > 32);
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navLinks = [
-    { label: t('about'), href: '#about' },
-    { label: t('projects'), href: '#projects' },
-    { label: t('skills'), href: '#skills' },
-    { label: t('services'), href: '#services' },
-    { label: t('experience'), href: '#experience' },
-    { label: t('blog'), href: '#blog' },
-    { label: t('papers'), href: '#papers' },
-    { label: t('contact'), href: '#contact' },
-  ];
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsMobileMenuOpen(false);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isMobileMenuOpen]);
 
   const scrollToSection = (href: string) => {
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
+    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
     setIsMobileMenuOpen(false);
   };
 
+  const toggleLanguage = () => setLanguage(language === 'zh' ? 'en' : 'zh');
+
   return (
     <>
-      <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          isScrolled
-            ? 'py-4 glass'
-            : 'py-6 bg-transparent'
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-6 lg:px-12">
-          <div className="flex items-center justify-between">
-            {/* Logo */}
+      <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
+        <nav
+          aria-label="Main navigation"
+          className={`mx-auto max-w-7xl rounded-2xl border px-4 transition-all duration-500 sm:px-5 ${
+            isScrolled || isMobileMenuOpen
+              ? 'border-white/10 bg-[#08100c]/80 shadow-[0_16px_50px_rgba(0,0,0,0.28)] backdrop-blur-2xl'
+              : 'border-transparent bg-[#08100c]/25 backdrop-blur-md'
+          }`}
+        >
+          <div className={`flex items-center justify-between transition-all duration-500 ${isScrolled ? 'h-14' : 'h-16'}`}>
             <a
               href="#hero"
-              onClick={(e) => {
-                e.preventDefault();
+              onClick={(event) => {
+                event.preventDefault();
                 scrollToSection('#hero');
               }}
-              className="text-xl font-bold text-white"
+              className="group flex items-center gap-2.5"
+              aria-label="Back to top"
             >
-              {language === 'zh' ? '李沐' : 'Muyuan'}
-              <span className="text-gradient">{language === 'zh' ? '远' : 'Li'}</span>
+              <span className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-300/25 bg-emerald-300/[0.07] font-mono text-[11px] font-bold text-emerald-200">
+                ML
+                <span className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-emerald-300" />
+              </span>
+              <span className="font-display text-sm font-semibold tracking-tight text-white">
+                {language === 'zh' ? '李沐远' : 'Muyuan Li'}
+                <span className="ml-1.5 font-mono text-[9px] font-normal tracking-widest text-emerald-300/60">/ ROBOTICS</span>
+              </span>
             </a>
 
-            {/* Desktop nav */}
-            <div className="hidden lg:flex items-center gap-8">
-              {navLinks.map((link, index) => (
-                <a
-                  key={index}
-                  href={link.href}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    scrollToSection(link.href);
-                  }}
-                  className="text-sm text-white/70 hover:text-[#00a67d] transition-colors relative group"
-                >
-                  {link.label}
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#00a67d] group-hover:w-full transition-all duration-300" />
-                </a>
-              ))}
-              
-              {/* Language switcher */}
-              <button
-                onClick={() => setLanguage(language === 'zh' ? 'en' : 'zh')}
-                className="flex items-center gap-2 px-4 py-2 glass-card rounded-full hover:bg-[#00a67d]/20 transition-all duration-300"
-              >
-                <Globe className="w-4 h-4 text-[#00a67d]" />
-                <span className="text-sm text-white/80">{language === 'zh' ? 'EN' : '中文'}</span>
-              </button>
+            <div className="hidden items-center gap-1 xl:flex">
+              {navLinks.map((link) => {
+                const active = activeSection === link.id;
+                return (
+                  <a
+                    key={link.id}
+                    href={link.href}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      scrollToSection(link.href);
+                    }}
+                    aria-current={active ? 'page' : undefined}
+                    className={`relative rounded-full px-3 py-2 text-xs transition-colors duration-300 ${
+                      active ? 'text-emerald-200' : 'text-white/50 hover:text-white'
+                    }`}
+                  >
+                    {link.label}
+                    <span
+                      className={`absolute inset-x-3 -bottom-0.5 h-px origin-left bg-emerald-300 transition-transform duration-300 ${
+                        active ? 'scale-x-100' : 'scale-x-0'
+                      }`}
+                    />
+                  </a>
+                );
+              })}
             </div>
 
-            {/* CTA button */}
-            <div className="hidden lg:block">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleLanguage}
+                className="hidden h-9 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.035] px-3 text-xs text-white/65 transition hover:border-emerald-300/30 hover:text-emerald-200 sm:flex"
+                aria-label={language === 'zh' ? 'Switch to English' : '切换到中文'}
+              >
+                <Globe className="h-3.5 w-3.5 text-emerald-300" />
+                {language === 'zh' ? 'EN' : '中文'}
+              </button>
+
               <a
                 href="#contact"
-                onClick={(e) => {
-                  e.preventDefault();
+                onClick={(event) => {
+                  event.preventDefault();
                   scrollToSection('#contact');
                 }}
-                className="px-6 py-2.5 bg-[#00a67d]/10 text-[#00a67d] text-sm font-medium rounded-full
-                         hover:bg-[#00a67d]/20 transition-all duration-300"
+                className="hidden items-center gap-1.5 rounded-full bg-emerald-300 px-4 py-2 text-xs font-semibold text-[#07110d] transition hover:bg-emerald-200 lg:inline-flex"
               >
                 {t('startCooperation')}
+                <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
-            </div>
 
-            {/* Mobile menu button */}
-            <div className="lg:hidden flex items-center gap-4">
-              {/* Mobile language switcher */}
               <button
-                onClick={() => setLanguage(language === 'zh' ? 'en' : 'zh')}
-                className="flex items-center gap-1 px-3 py-1.5 glass-card rounded-full"
+                type="button"
+                onClick={() => setIsMobileMenuOpen((open) => !open)}
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.035] text-white xl:hidden"
+                aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={isMobileMenuOpen}
+                aria-controls="mobile-menu"
               >
-                <Globe className="w-3 h-3 text-[#00a67d]" />
-                <span className="text-xs text-white/80">{language === 'zh' ? 'EN' : '中文'}</span>
-              </button>
-              
-              <button
-                className="w-10 h-10 flex items-center justify-center text-white"
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                aria-label="Toggle menu"
-              >
-                {isMobileMenuOpen ? (
-                  <X className="w-6 h-6" />
-                ) : (
-                  <Menu className="w-6 h-6" />
-                )}
+                {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               </button>
             </div>
           </div>
-        </div>
-      </nav>
+        </nav>
+      </header>
 
-      {/* Mobile menu */}
       <div
-        className={`fixed inset-0 z-40 lg:hidden transition-all duration-500 ${
-          isMobileMenuOpen
-            ? 'opacity-100 pointer-events-auto'
-            : 'opacity-0 pointer-events-none'
+        id="mobile-menu"
+        className={`fixed inset-0 z-40 bg-[#070d0a]/97 backdrop-blur-2xl transition-all duration-500 xl:hidden ${
+          isMobileMenuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
         }`}
+        aria-hidden={!isMobileMenuOpen}
       >
-        {/* Backdrop */}
-        <div
-          className="absolute inset-0 bg-[#181818]/95 backdrop-blur-xl"
-          onClick={() => setIsMobileMenuOpen(false)}
-        />
+        <div className="flex h-full flex-col justify-center px-6 pb-10 pt-24 sm:px-10">
+          <div className="mb-8 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-emerald-300/70">
+            <span className="h-px w-8 bg-emerald-300/50" />
+            Navigation index
+          </div>
 
-        {/* Menu content */}
-        <div className="relative h-full flex flex-col items-center justify-center gap-8 p-8">
-          {navLinks.map((link, index) => (
+          <div className="grid gap-1 sm:grid-cols-2">
+            {navLinks.map((link, index) => (
+              <a
+                key={link.id}
+                href={link.href}
+                tabIndex={isMobileMenuOpen ? 0 : -1}
+                onClick={(event) => {
+                  event.preventDefault();
+                  scrollToSection(link.href);
+                }}
+                className="group flex items-center justify-between border-b border-white/[0.07] py-3.5 text-2xl font-medium text-white/75 transition hover:border-emerald-300/30 hover:text-emerald-200 sm:text-3xl"
+                style={{
+                  transform: isMobileMenuOpen ? 'translateY(0)' : 'translateY(16px)',
+                  opacity: isMobileMenuOpen ? 1 : 0,
+                  transition: `all 350ms cubic-bezier(0.16, 1, 0.3, 1) ${index * 45}ms`,
+                }}
+              >
+                <span className="flex items-baseline gap-4">
+                  <span className="font-mono text-[10px] text-emerald-300/45">{String(index + 1).padStart(2, '0')}</span>
+                  {link.label}
+                </span>
+                <ArrowUpRight className="h-5 w-5 -translate-x-2 text-emerald-300 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
+              </a>
+            ))}
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <a
-              key={index}
-              href={link.href}
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection(link.href);
+              href="#contact"
+              tabIndex={isMobileMenuOpen ? 0 : -1}
+              onClick={(event) => {
+                event.preventDefault();
+                scrollToSection('#contact');
               }}
-              className="text-2xl font-medium text-white/80 hover:text-[#00a67d] transition-colors"
-              style={{
-                transform: isMobileMenuOpen ? 'translateY(0)' : 'translateY(20px)',
-                opacity: isMobileMenuOpen ? 1 : 0,
-                transition: `all 0.3s ease ${index * 0.1}s`,
-              }}
+              className="primary-button"
             >
-              {link.label}
+              {t('startCooperation')}
+              <ArrowUpRight className="h-4 w-4" />
             </a>
-          ))}
+            <button type="button" onClick={toggleLanguage} className="secondary-button" tabIndex={isMobileMenuOpen ? 0 : -1}>
+              <Globe className="h-4 w-4 text-emerald-300" />
+              {language === 'zh' ? 'English' : '中文'}
+            </button>
+          </div>
 
-          <a
-            href="#contact"
-            onClick={(e) => {
-              e.preventDefault();
-              scrollToSection('#contact');
-            }}
-            className="mt-8 px-8 py-3 bg-[#00a67d] text-white font-medium rounded-full
-                     transition-all duration-300"
-            style={{
-              transform: isMobileMenuOpen ? 'translateY(0)' : 'translateY(20px)',
-              opacity: isMobileMenuOpen ? 1 : 0,
-              transition: `all 0.3s ease ${navLinks.length * 0.1}s`,
-            }}
-          >
-            {t('startCooperation')}
-          </a>
+          <div className="mt-auto flex items-center justify-between border-t border-white/10 pt-5 font-mono text-[9px] uppercase tracking-[0.18em] text-white/30">
+            <span>Nanjing · China</span>
+            <span className="flex items-center gap-2 text-emerald-300/70">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+              Open to collaborate
+            </span>
+          </div>
         </div>
       </div>
     </>

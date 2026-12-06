@@ -6,6 +6,17 @@ import { defineConfig } from "vite"
 export default defineConfig({
   base: '/project-portfolio/',
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "react-vendor": ["react", "react-dom"],
+          "animation-vendor": ["gsap", "gsap/ScrollTrigger"],
+          "ui-vendor": ["@radix-ui/react-dialog", "sonner", "lucide-react"],
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
